@@ -169,8 +169,16 @@ class Session implements IUserSession, Emitter {
 	public function setUser($user): void {
 		$previousUserId = $this->session->get('user_id');
 		$newUserId = $user?->getUID();
-		if ($previousUserId !== null && $previousUserId !== $newUserId) {
+		// Switching to or from the impersonator keeps the session, as clear() would drop its
+		// token and oldUserId. Switching back to the impersonator ends the impersonation.
+		$impersonatorId = $this->getImpersonatingUserID();
+		$isImpersonationSwitch = $impersonatorId !== null
+			&& ($impersonatorId === $previousUserId || $impersonatorId === $newUserId);
+		if ($previousUserId !== null && $previousUserId !== $newUserId && !$isImpersonationSwitch) {
 			$this->session->clear();
+		}
+		if ($impersonatorId !== null && $impersonatorId === $newUserId) {
+			$this->setImpersonatingUserID(false);
 		}
 		if (is_null($newUserId)) {
 			$this->session->remove('user_id');

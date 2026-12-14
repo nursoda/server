@@ -1483,6 +1483,40 @@ class SessionTest extends TestCase {
 		$this->assertEquals($users['bar'], $userSession->getUser());
 	}
 
+	public static function dataSetUserClearsSession(): array {
+		return [
+			'login of another user' => ['alice', 'bob', null, true, null],
+			'logout' => ['alice', null, null, true, null],
+			'start impersonation' => ['alice', 'bob', 'alice', false, 'alice'],
+			'end impersonation' => ['bob', 'alice', 'alice', false, null],
+			'login of a third user while impersonating' => ['bob', 'carol', 'alice', true, null],
+		];
+	}
+
+	#[DataProvider(methodName: 'dataSetUserClearsSession')]
+	public function testSetUserClearsSession(string $previousUid, ?string $newUid, ?string $impersonatingUid, bool $expectCleared, ?string $expectedImpersonatingUid): void {
+		$session = new Memory();
+		$session->set('user_id', $previousUid);
+		$session->set('requesttoken', 'token');
+		if ($impersonatingUid !== null) {
+			$session->set('oldUserId', $impersonatingUid);
+		}
+
+		$user = null;
+		if ($newUid !== null) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')
+				->willReturn($newUid);
+		}
+
+		$userSession = new Session($this->manager, $session, $this->timeFactory, $this->tokenProvider, $this->config, $this->random, $this->lockdownManager, $this->logger, $this->dispatcher);
+		$userSession->setUser($user);
+
+		$this->assertSame($newUid, $session->get('user_id'));
+		$this->assertSame($expectCleared ? null : 'token', $session->get('requesttoken'));
+		$this->assertSame($expectedImpersonatingUid, $session->get('oldUserId'));
+	}
+
 	public static function dataValidateSessionTokenOwner(): array {
 		return [
 			'own token' => ['bob', null, true],
