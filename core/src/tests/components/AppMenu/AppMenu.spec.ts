@@ -168,6 +168,18 @@ describe('core: AppMenu', () => {
 		expect(gridLabels()).toEqual(['Files', 'Mail', 'Calendar', 'App store'])
 	})
 
+	it('opens the entries that ask for it in a new tab, like the "App store" tile', async () => {
+		initialState.loadState.mockImplementation(stateFor({
+			apps: [...fakeApps(), makeApp({ id: 'external_index1', name: 'Wiki', href: 'https://wiki.example.org/', target: true })],
+		}))
+		const wrapper = mount(AppMenu, { attachTo: document.body })
+		await openPopover(wrapper)
+
+		const targets = Object.fromEntries(Array.from(document.querySelectorAll('.app-menu__grid [role="menuitem"]'))
+			.map((el) => [el.querySelector('.app-item__label')?.textContent?.trim(), el.getAttribute('target')]))
+		expect(targets).toEqual({ Files: null, Mail: null, Calendar: null, Wiki: '_blank', 'App store': '_blank' })
+	})
+
 	it('omits the "App store" tile when the instance does not offer it', async () => {
 		initialState.loadState.mockImplementation(stateFor({ apps: fakeApps(), appStoreLinkShown: false }))
 		const wrapper = mount(AppMenu, { attachTo: document.body })

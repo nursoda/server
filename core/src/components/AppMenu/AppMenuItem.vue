@@ -17,8 +17,6 @@ const props = withDefaults(defineProps<{
 	 * Used for the list of overflowing navigation actions.
 	 */
 	compact?: boolean
-	/** When true, the link opens in a new tab with rel="noopener noreferrer". Used for external destinations (e.g. the app store). */
-	newTab?: boolean
 	/** When true, render the circle as an outline only (used for "More apps" / utility entries). */
 	outlined?: boolean
 	/**
@@ -36,6 +34,8 @@ const props = withDefaults(defineProps<{
 defineEmits<{
 	(event: 'click', mouseEvent: MouseEvent): void
 }>()
+
+const newTab = computed(() => Boolean(props.app.href && props.app.target))
 
 const unreadLabel = computed(() => {
 	if (!props.app.unread) {

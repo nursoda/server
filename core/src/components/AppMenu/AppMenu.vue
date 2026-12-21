@@ -40,8 +40,7 @@ const HOVER_CLOSE_DELAY = 180
 const HOVER_CLICK_GRACE = 500
 
 // Synthetic tile appended to the grid: admins jump to the local app management
-// page; everyone else lands on apps.nextcloud.com (external, opens in a new tab
-// via the per-tile newTab flag).
+// page; everyone else lands on apps.nextcloud.com (external, opens in a new tab).
 const moreAppsEntry: INavigationEntry = {
 	id: 'more-apps',
 	active: false,
@@ -62,6 +61,7 @@ const appStoreEntry: INavigationEntry = {
 	type: 'link',
 	name: t('core', 'App store'),
 	unread: 0,
+	target: true,
 }
 
 // `placement: bottom-start` swaps the anchor edge under RTL but the skidding
@@ -577,7 +577,6 @@ async function onGridKeydown(event: KeyboardEvent) {
 						:key="item.id"
 						:app="item"
 						:outlined="item.id === 'more-apps' || item.id === 'app-store'"
-						:newTab="item.id === 'app-store'"
 						:tabindex="i === focusedIndex ? 0 : -1" />
 				</div>
 				<AppMenuActions

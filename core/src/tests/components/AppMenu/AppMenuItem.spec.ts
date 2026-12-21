@@ -57,6 +57,19 @@ describe('core: AppMenuItem', () => {
 		expect(wrapper.attributes('href')).toBeUndefined()
 	})
 
+	it('opens the link in a new tab when the entry asks for it', () => {
+		const wrapper = mount(AppMenuItem, { props: { app: makeApp({ href: 'https://example.org/', target: true }) } })
+		expect(wrapper.attributes('target')).toBe('_blank')
+		expect(wrapper.attributes('rel')).toBe('noopener noreferrer')
+	})
+
+	it('ignores the new-tab flag of entries without a link', () => {
+		const wrapper = mount(AppMenuItem, { props: { app: makeApp({ href: '', target: true }) } })
+		expect(wrapper.element.tagName).toBe('BUTTON')
+		expect(wrapper.attributes('target')).toBeUndefined()
+		expect(wrapper.attributes('rel')).toBeUndefined()
+	})
+
 	it('renders the app icon by default and lets consumers replace it', () => {
 		const wrapper = mount(AppMenuItem, { props: { app: makeApp() } })
 		expect(wrapper.find('.app-icon').exists()).toBe(true)
