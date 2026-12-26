@@ -93,6 +93,7 @@ use OC\Core\Command\Router\MatchRoute;
 use OC\Core\Command\Search\ProvidersCommand;
 use OC\Core\Command\Search\QueryCommand;
 use OC\Core\Command\Security\BruteforceAttempts;
+use OC\Core\Command\Security\BruteforceList;
 use OC\Core\Command\Security\BruteforceResetAttempts;
 use OC\Core\Command\Security\ExportCertificates;
 use OC\Core\Command\Security\ImportCertificate;
@@ -271,6 +272,7 @@ if ($config->getSystemValueBool('installed', false)) {
 	$application->addCommand(new CommandAdapter(ProvidersCommand::class, null, \OC::$server));
 	$application->addCommand(new CommandAdapter(QueryCommand::class, null, \OC::$server));
 	$application->addCommand(Server::get(BruteforceAttempts::class));
+	$application->addCommand(Server::get(BruteforceList::class));
 	$application->addCommand(Server::get(BruteforceResetAttempts::class));
 	$application->addCommand(Server::get(SetupChecks::class));
 	$application->addCommand(Server::get(SnowflakeDecodeId::class));

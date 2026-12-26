@@ -6216,6 +6216,11 @@
       <code><![CDATA[getDelay]]></code>
     </DeprecatedMethod>
   </file>
+  <file src="core/Command/Security/BruteforceList.php">
+    <DeprecatedInterface>
+      <code><![CDATA[BruteforceList]]></code>
+    </DeprecatedInterface>
+  </file>
   <file src="core/Command/Security/BruteforceResetAttempts.php">
     <DeprecatedInterface>
       <code><![CDATA[BruteforceResetAttempts]]></code>

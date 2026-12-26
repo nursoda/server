@@ -9,10 +9,12 @@ declare(strict_types=1);
 
 namespace OC\Security\Bruteforce\Backend;
 
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use OCP\Security\Bruteforce\BlockedSubnet;
 use Psr\Log\LoggerInterface;
 
-class DatabaseBackend implements IBackend {
+class DatabaseBackend implements IListableBackend {
 	private const string TABLE_NAME = 'bruteforce_attempts';
 
 	public function __construct(
@@ -106,6 +108,39 @@ class DatabaseBackend implements IBackend {
 			$qb->setValue($column, $qb->createNamedParameter($value));
 		}
 		$qb->executeStatement();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	#[\Override]
+	public function getSubnetsExceeding(int $maxAttempts, int $maxAgeTimestamp, int $limit, int $offset): array {
+		$query = $this->db->getQueryBuilder();
+		$query->select('subnet', 'action')
+			->selectAlias($query->func()->count('*'), 'attempts')
+			->selectAlias($query->func()->min('occurred'), 'first_attempt')
+			->selectAlias($query->func()->max('occurred'), 'last_attempt')
+			->from(self::TABLE_NAME)
+			->where($query->expr()->gt('occurred', $query->createNamedParameter($maxAgeTimestamp, IQueryBuilder::PARAM_INT)))
+			->groupBy('subnet', 'action')
+			->having($query->expr()->gt($query->func()->count('*'), $query->createNamedParameter($maxAttempts, IQueryBuilder::PARAM_INT)))
+			->orderBy('last_attempt', 'DESC')
+			->addOrderBy('subnet')
+			->addOrderBy('action')
+			->setMaxResults($limit)
+			->setFirstResult($offset);
+
+		$result = $query->executeQuery();
+		$rows = $result->fetchAllAssociative();
+		$result->closeCursor();
+
+		return array_map(static fn (array $row): BlockedSubnet => new BlockedSubnet(
+			$row['subnet'],
+			$row['action'],
+			(int)$row['attempts'],
+			(int)$row['first_attempt'],
+			(int)$row['last_attempt'],
+		), $rows);
 	}
 
 	private function hashMetaData(array $metadata): string {

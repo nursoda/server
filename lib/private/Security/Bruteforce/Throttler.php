@@ -35,6 +35,9 @@ use Psr\Log\LoggerInterface;
  * @package OC\Security\Bruteforce
  */
 class Throttler implements IThrottler {
+	/** Too many attempts within this period block the subnet */
+	public const float BLOCK_PERIOD_HOURS = 0.5;
+
 	public function __construct(
 		private ITimeFactory $timeFactory,
 		private LoggerInterface $logger,
@@ -275,7 +278,7 @@ class Throttler implements IThrottler {
 		$maxAttempts = $this->config->getSystemValueInt('auth.bruteforce.max-attempts', self::MAX_ATTEMPTS);
 		$attempts = $this->getAttempts($ip, $action);
 		if ($attempts > $maxAttempts) {
-			$attempts30mins = $this->getAttempts($ip, $action, 0.5);
+			$attempts30mins = $this->getAttempts($ip, $action, self::BLOCK_PERIOD_HOURS);
 			if ($attempts30mins > $maxAttempts) {
 				$this->logger->info('IP address blocked because it reached the maximum failed attempts in the last 30 minutes [action: {action}, attempts: {attempts}, ip: {ip}]', [
 					'action' => $action,

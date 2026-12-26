@@ -115,6 +115,7 @@ use OC\RichObjectStrings\Validator;
 use OC\Route\CachingRouter;
 use OC\Route\Router;
 use OC\Search\AccountScopedSearchProviderRegistry;
+use OC\Security\Bruteforce\BlockedSubnets;
 use OC\Security\Bruteforce\Capabilities;
 use OC\Security\Bruteforce\Throttler;
 use OC\Security\CertificateManager;
@@ -267,6 +268,7 @@ use OCP\Profiler\IProfiler;
 use OCP\RichObjectStrings\IRichTextFormatter;
 use OCP\RichObjectStrings\IValidator;
 use OCP\Route\IRouter;
+use OCP\Security\Bruteforce\IBlockedSubnets;
 use OCP\Security\Bruteforce\IThrottler;
 use OCP\Security\IContentSecurityPolicyManager;
 use OCP\Security\ICredentialsManager;
@@ -721,6 +723,7 @@ class Server extends ServerContainer {
 		$this->registerDeprecatedAlias('AsyncCommandBus', IBus::class);
 		$this->registerAlias(ITrustedDomainHelper::class, TrustedDomainHelper::class);
 		$this->registerAlias(IThrottler::class, Throttler::class);
+		$this->registerAlias(IBlockedSubnets::class, BlockedSubnets::class);
 
 		$this->registerService(\OC\Security\Bruteforce\Backend\IBackend::class, static function ($c) {
 			$config = $c->get(IConfig::class);
