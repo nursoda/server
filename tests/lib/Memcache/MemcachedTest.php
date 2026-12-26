@@ -55,4 +55,10 @@ class MemcachedTest extends Cache {
 		$this->assertFalse($this->instance->hasKey('2_value1'));
 		$this->assertFalse($this->instance->hasKey('3_value1'));
 	}
+
+	#[\Override]
+	#[\PHPUnit\Framework\Attributes\DataProvider('clearPrefixProvider')]
+	public function testClearMatchesPrefixLiterally(string $prefix, string $otherPrefix): void {
+		$this->markTestSkipped('Memcached ignores the prefix and always clears everything.');
+	}
 }

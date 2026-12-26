@@ -147,6 +147,35 @@ abstract class Cache extends \Test\Cache\TestCache {
 		$this->assertFalse($this->instance->ncad('foo', 'bar'));
 	}
 
+	public static function clearPrefixProvider(): array {
+		return [
+			'backslash' => ['a\\b', 'ab'],
+			'asterisk' => ['a*b', 'axb'],
+			'question mark' => ['a?b', 'axb'],
+			'brackets' => ['a[bc]', 'ab'],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('clearPrefixProvider')]
+	public function testClearMatchesPrefixLiterally(string $prefix, string $otherPrefix): void {
+		$this->instance->set($prefix . '1', 'foo');
+		$this->instance->set($otherPrefix . '1', 'bar');
+
+		$this->instance->clear($prefix);
+
+		$this->assertFalse($this->instance->hasKey($prefix . '1'));
+		$this->assertTrue($this->instance->hasKey($otherPrefix . '1'));
+	}
+
+	public function testClearWithClassNameAsCachePrefix(): void {
+		$cache = new ($this->instance::class)($this->getUniqueID() . self::class);
+		$cache->set('foo', 'bar');
+
+		$cache->clear();
+
+		$this->assertFalse($cache->hasKey('foo'));
+	}
+
 	#[\Override]
 	protected function tearDown(): void {
 		if ($this->instance) {

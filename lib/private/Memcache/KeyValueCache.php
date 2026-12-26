@@ -84,7 +84,8 @@ class KeyValueCache extends Cache implements IMemcacheTTL {
 
 	#[\Override]
 	public function clear($prefix = '') {
-		$pattern = $this->getPrefix() . $prefix . '*';
+		// KEYS takes a glob pattern, so escape its special characters to match the prefix literally
+		$pattern = addcslashes($this->getPrefix() . $prefix, '*?[\\') . '*';
 		$client = $this->getCache();
 
 		// On a cluster the key space is spread across the nodes, so we have to

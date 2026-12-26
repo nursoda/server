@@ -95,7 +95,8 @@ class Redis extends Cache implements IMemcacheTTL {
 
 	#[\Override]
 	public function clear($prefix = '') {
-		$pattern = $this->getPrefix() . $prefix . '*';
+		// SCAN takes a glob pattern, so escape its special characters to match the prefix literally
+		$pattern = addcslashes($this->getPrefix() . $prefix, '*?[\\') . '*';
 		$cache = $this->getCache();
 
 		// Iterate with SCAN and remove with UNLINK rather than KEYS + DEL:
